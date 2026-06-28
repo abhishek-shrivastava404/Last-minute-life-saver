@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Last-Minute Life Saver | AI Rescue Planner</title>
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tabler Icons CSS CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bgDark: '#0A0E1A',
+              surfaceCard: '#111827',
+              accentBlue: '#2563eb',
+              warningAmber: '#f59e0b',
+              dangerRed: '#ef4444',
+              successGreen: '#10b981',
+              borderColor: '#1e293b',
+              bgSidebar: '#0d1321'
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      @keyframes float {
+        0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+        50% { transform: translateY(-40px) translateX(30px) scale(1.15); }
+      }
+      @keyframes float-reverse {
+        0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+        50% { transform: translateY(50px) translateX(-40px) scale(0.9); }
+      }
+      body {
+        background: radial-gradient(circle at 50% 50%, #0d1527 0%, #04060b 100%);
+        color: #e2e8f0;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        position: relative;
+        overflow-x: hidden;
+      }
+      /* TRUE glassmorphism cards style */
+      .custom-card, 
+      [class*="bg-[#111827]"],
+      #confirm-modal > div,
+      #analysis-loading {
+        background: rgba(255, 255, 255, 0.04) !important;
+        backdrop-filter: blur(20px) !important;
+        -webkit-backdrop-filter: blur(20px) !important;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+      }
+      /* Custom scrollbars */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #2563eb;
+      }
+      /* Tab transition animation */
+      .fade-in {
+        animation: fadeIn 0.25s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-bgDark flex flex-col selection:bg-accentBlue/30 selection:text-white">
+
+    <!-- Animated Gradient Background Blobs -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+      <div class="absolute top-[5%] left-[-15%] w-[450px] h-[450px] rounded-full bg-gradient-to-tr from-blue-600/25 to-indigo-500/10 blur-[90px] animate-[float_20s_infinite_ease-in-out]"></div>
+      <div class="absolute bottom-[10%] right-[-15%] w-[500px] h-[500px] rounded-full bg-gradient-to-br from-rose-500/20 to-amber-500/15 blur-[110px] animate-[float-reverse_25s_infinite_ease-in-out]"></div>
+      <div class="absolute top-[40%] left-[25%] w-[350px] h-[350px] rounded-full bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 blur-[80px] animate-[float_16s_infinite_ease-in-out_3s]"></div>
+    </div>
+
+    <!-- Notification / Toast System -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4"></div>
+
+    <!-- Main Container -->
+    <div class="flex-1 flex flex-col max-w-2xl mx-auto w-full px-4 pt-4 pb-24">
+      
+      <!-- Premium App Header -->
+      <header class="mb-6 flex items-center justify-between border-b border-[#1e293b] pb-4 bg-transparent">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-600/20">
+            <i class="ti ti-flame text-lg animate-pulse"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight text-white italic underline underline-offset-4 decoration-blue-500 flex items-center gap-1.5">
+              Last-Minute Life Saver
+            </h1>
+            <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">AI Rescue Schedule & Habit Dashboard</p>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1.5">
+          <div id="header-rescue-badge" class="hidden items-center gap-2 px-2.5 py-0.5 bg-amber-500/10 border border-amber-500/20 rounded-full">
+            <div class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></div>
+            <span class="text-[9px] font-bold text-amber-500 uppercase tracking-widest">Rescue Mode Active</span>
+          </div>
+          <div id="system-time" class="text-right text-[10px] font-mono text-slate-500">
+            Local Time: -
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB CONTENTS -->
+      <main class="flex-1">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: PLAN -->
+        <!-- ============================================== -->
+        <section id="tab-plan" class="fade-in space-y-6">
+          
+          <!-- Section A — Add Task form -->
+          <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center gap-2 border-b border-[#1e293b] pb-2">
+              <i class="ti ti-plus text-blue-500 text-sm"></i>
+              <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Add Active Panic-Tasks</h2>
+            </div>
+            
+            <form id="add-task-form" class="space-y-3" onsubmit="handleAddTask(event)">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Task Title <span class="text-dangerRed">*</span></label>
+                <input type="text" id="task-title" required placeholder="e.g., Submit Machine Learning Project" 
+                  class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accentBlue focus:border-transparent transition">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Category <span class="text-dangerRed">*</span></label>
+                  <select id="task-category" required 
+                    class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                    <option value="assignment">Assignment</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="project">Project</option>
+                    <option value="payment">Payment</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Priority <span class="text-dangerRed">*</span></label>
+                  <select id="task-priority" required 
+                    class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                    <option value="high">High Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="low">Low Priority</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Deadline <span class="text-dangerRed">*</span></label>
+                  <input type="datetime-local" id="task-deadline" required 
+                    class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Effort Needed <span class="text-dangerRed">*</span></label>
+                  <select id="task-effort" required 
+                    class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                    <option value="15 min">15 min</option>
+                    <option value="30 min" selected>30 min</option>
+                    <option value="1 hour">1 hour</option>
+                    <option value="2-3 hours">2-3 hours</option>
+                    <option value="half day">Half day</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Notes (Optional)</label>
+                <textarea id="task-notes" placeholder="e.g., Worth 15% of grade, focus on coding section" rows="2" 
+                  class="w-full bg-slate-900/80 border border-borderColor rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accentBlue transition"></textarea>
+              </div>
+
+              <button type="submit" 
+                class="w-full bg-accentBlue hover:bg-accentBlue/90 active:scale-[0.99] text-white font-medium text-sm py-2 px-4 rounded-lg flex items-center justify-center gap-1.5 transition duration-155">
+                <i class="ti ti-plus"></i> Add task
+              </button>
+            </form>
+
+            <!-- Tasks chips container -->
+            <div class="pt-2">
+              <span class="block text-xs font-medium text-slate-400 mb-2">Active Tasks for Rescue Plan:</span>
+              <div id="active-tasks-container" class="flex flex-wrap gap-2 min-h-[36px] bg-slate-950/60 p-2.5 rounded-lg border border-borderColor/60">
+                <!-- Chips will render here -->
+                <p class="text-xs text-slate-500 self-center mx-auto" id="no-tasks-hint">No active tasks added. Start adding above or use samples!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B — Situation form -->
+          <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center gap-2 border-b border-[#1e293b] pb-2">
+              <i class="ti ti-compass text-amber-500 text-sm"></i>
+              <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Assess Current Situation</h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Time Available Today</label>
+                <select id="sit-time-available" onchange="saveSituation()"
+                  class="w-full bg-slate-900 border border-borderColor rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                  <option value="15 min">15 min</option>
+                  <option value="1 hour">1 hour</option>
+                  <option value="2-3 hours" selected>2-3 hours</option>
+                  <option value="half day">Half day</option>
+                  <option value="full day">Full day</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Current Stress/State</label>
+                <select id="sit-stress-state" onchange="saveSituation()"
+                  class="w-full bg-slate-900 border border-borderColor rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                  <option value="on track">On track</option>
+                  <option value="slightly behind" selected>Slightly behind</option>
+                  <option value="very behind">Very behind</option>
+                  <option value="overwhelmed">Overwhelmed</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Preferred Work Window</label>
+              <input type="text" id="sit-work-window" oninput="saveSituation()" placeholder="e.g., 6pm–10pm" value="6pm–10pm"
+                class="w-full bg-slate-900 border border-borderColor rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+            </div>
+          </div>
+
+          <!-- Section C — Profile warning banner -->
+          <div id="category-warnings" class="space-y-2">
+            <!-- Dynamic warnings show here if category miss rate is >= 50% -->
+          </div>
+
+          <!-- Section D — Analyze button -->
+          <div class="space-y-3 pt-2">
+            <!-- Rate Limit / Global Error Box -->
+            <div id="analysis-error-box" class="hidden p-3 bg-dangerRed/10 border border-dangerRed/30 rounded-lg text-dangerRed text-xs flex items-start gap-2">
+              <i class="ti ti-alert-circle text-base mt-0.5"></i>
+              <span id="analysis-error-text"></span>
+            </div>
+
+            <button id="analyze-button" onclick="triggerGeminiAnalysis()"
+              class="w-full h-12 bg-white text-black font-bold uppercase tracking-[0.2em] rounded-xl flex items-center justify-center gap-3 hover:bg-slate-100 active:scale-95 transition-transform duration-100">
+              <i class="ti ti-brain text-lg"></i>
+              <span>Analyze & build my plan</span>
+            </button>
+
+            <!-- Loading Spinner Container -->
+            <div id="analysis-loading" class="hidden flex-col items-center justify-center py-8 space-y-3 custom-card">
+              <svg class="animate-spin h-8 w-8 text-accentBlue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <div class="text-center">
+                <p class="text-sm font-medium text-white">Consulting Productivity AI...</p>
+                <p class="text-xs text-slate-400">Synthesizing habits profile & active goals into survival steps</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section E — Results (Rendered after analysis) -->
+          <div id="analysis-results" class="hidden space-y-6 fade-in">
+            
+            <!-- Result Header Cards -->
+            <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Your Personal Rescue Guide</h3>
+                <!-- Dynamic Status Badge -->
+                <span id="res-status-badge" class="px-3 py-1 text-xs font-semibold rounded-full"></span>
+              </div>
+              <p id="res-summary" class="text-sm text-slate-300 leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- Top Priority Card -->
+            <div class="custom-card p-5 border-l-4 border-l-blue-600 bg-gradient-to-r from-[#111827] to-transparent space-y-2 border border-[#1e293b]">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-blue-400 uppercase tracking-widest block">Top Critical Focus</span>
+                <span id="res-risk-badge" class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded"></span>
+              </div>
+              <h4 id="res-top-task-name" class="text-base font-bold text-white"></h4>
+              <p id="res-top-reason" class="text-sm text-slate-400 leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- Priority List -->
+            <div class="custom-card p-5 space-y-3 bg-[#111827] border border-[#1e293b]">
+              <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] border-b border-[#1e293b] pb-2 italic underline">
+                Ranked Importance List
+              </h4>
+              <div id="res-priority-list" class="space-y-3 pt-1">
+                <!-- Ranked Cards Go Here -->
+              </div>
+            </div>
+
+            <!-- Next Actions List -->
+            <div class="custom-card p-5 space-y-3 bg-[#111827] border border-[#1e293b]">
+              <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] border-b border-[#1e293b] pb-2 italic underline">
+                Immediate Next Actions
+              </h4>
+              <div id="res-next-actions" class="space-y-3 pt-1">
+                <!-- Actions Go Here -->
+              </div>
+            </div>
+
+            <!-- Schedule Suggestions -->
+            <div class="custom-card p-5 space-y-3 bg-[#111827] border border-[#1e293b]">
+              <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] border-b border-[#1e293b] pb-2 italic underline">
+                Optimized Time Blocks
+              </h4>
+              <div id="res-schedule-list" class="space-y-3 pt-1">
+                <!-- Schedule blocks go here -->
+              </div>
+            </div>
+
+            <!-- Rescue Plan Card (Only if enabled === true) -->
+            <div id="res-rescue-card" class="hidden p-5 rounded-2xl bg-red-600/10 border-2 border-red-600/30 flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center shrink-0 text-white shadow-lg shadow-red-600/20">
+                <i class="ti ti-shield-alert text-xl"></i>
+              </div>
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <h3 class="font-bold text-white uppercase tracking-wider text-sm">The Rescue Plan</h3>
+                  <span class="px-2 py-0.5 bg-red-500 text-[10px] font-bold text-white rounded uppercase tracking-wider">High Risk</span>
+                </div>
+                <p id="res-rescue-goal" class="text-sm text-red-200/80 mb-4 font-medium leading-relaxed"></p>
+                
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <div class="text-[10px] font-bold text-red-400/70 tracking-widest uppercase italic">Must Finish</div>
+                    <ul id="res-rescue-must" class="text-xs space-y-1.5 text-white font-medium list-none"></ul>
+                  </div>
+                  <div class="space-y-2">
+                    <div class="text-[10px] font-bold text-slate-500 tracking-widest uppercase italic">Abandon / Defer</div>
+                    <ul id="res-rescue-cut" class="text-xs space-y-1.5 text-slate-500 font-medium list-none"></ul>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-red-600/20">
+                  <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">First Immediate Step</div>
+                  <p id="res-rescue-first" class="text-xs text-slate-300 font-medium mt-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Productivity Tip Bar -->
+            <div class="p-4 bg-indigo-950/30 border border-indigo-900/40 rounded-xl flex gap-3 items-start">
+              <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0">
+                <i class="ti ti-bulb text-lg"></i>
+              </div>
+              <div class="space-y-0.5">
+                <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block">Procrastination Insight</span>
+                <p id="res-tip-text" class="text-xs text-indigo-200/90 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Update Plan Reset Button -->
+            <button onclick="resetPlanResults()"
+              class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-850 text-slate-300 border border-borderColor rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+              <i class="ti ti-refresh"></i> Clear & Update Plan
+            </button>
+
+          </div>
+
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: HABITS -->
+        <!-- ============================================== -->
+        <section id="tab-habits" class="hidden fade-in space-y-6">
+          
+          <!-- Section A — Stats row (4 metric cards) -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-[#111827] border border-[#1e293b] text-center">
+              <div class="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-[0.15em] mb-1">TOTAL LOGGED</div>
+              <div id="stats-total" class="text-xl font-mono font-bold text-white">-</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#111827] border border-[#1e293b] text-center border-b-2 border-b-green-500/40">
+              <div class="text-[10px] font-mono font-bold text-green-400 uppercase tracking-[0.15em] mb-1">ON TIME RATE</div>
+              <div id="stats-on-time" class="text-xl font-mono font-bold text-green-400">-</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#111827] border border-[#1e293b] text-center border-b-2 border-b-amber-500/40">
+              <div class="text-[10px] font-mono font-bold text-amber-500 uppercase tracking-[0.15em] mb-1">COMPLETED LATE</div>
+              <div id="stats-late" class="text-xl font-mono font-bold text-amber-500">-</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#111827] border border-[#1e293b] text-center border-b-2 border-b-red-500/40">
+              <div class="text-[10px] font-mono font-bold text-red-400 uppercase tracking-[0.15em] mb-1">MISSED / SKIPPED</div>
+              <div id="stats-missed" class="text-xl font-mono font-bold text-red-400">-</div>
+            </div>
+          </div>
+
+          <!-- Section B — Completion rate bars by category -->
+          <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center gap-2 border-b border-[#1e293b] pb-2">
+              <i class="ti ti-chart-bar text-blue-500 text-sm"></i>
+              <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Completion Rates by Category</h2>
+            </div>
+            <div id="category-bars-container" class="space-y-4">
+              <!-- Dynamically populated completion bars -->
+            </div>
+          </div>
+
+          <!-- Section C — Procrastination profile -->
+          <div class="custom-card p-5 space-y-3 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center gap-2 border-b border-[#1e293b] pb-2">
+              <i class="ti ti-activity text-amber-500 text-sm"></i>
+              <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Procrastination Profile</h2>
+            </div>
+            <div id="procrastination-profile-container" class="pt-1">
+              <!-- Warnings or "No high risk pattern" banner will go here -->
+            </div>
+          </div>
+
+          <!-- Section D — Log outcome form -->
+          <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center gap-2 border-b border-[#1e293b] pb-2">
+              <i class="ti ti-clipboard-check text-green-400 text-sm"></i>
+              <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Log Habit Outcome</h2>
+            </div>
+            
+            <form id="log-outcome-form" class="space-y-3" onsubmit="handleLogOutcome(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Task Title <span class="text-dangerRed">*</span></label>
+                <input type="text" id="log-title" required placeholder="e.g., Final Presentation Preps"
+                  class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">Category <span class="text-dangerRed">*</span></label>
+                  <select id="log-category" required 
+                    class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                    <option value="assignment">Assignment</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="project">Project</option>
+                    <option value="payment">Payment</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">Outcome <span class="text-dangerRed">*</span></label>
+                  <select id="log-outcome" required 
+                    class="w-full bg-slate-900 border border-[#1e293b] rounded-lg px-2.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentBlue transition">
+                    <option value="on_time">Completed On Time</option>
+                    <option value="late">Completed Late</option>
+                    <option value="missed">Missed / Skipped</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit"
+                class="w-full py-2.5 px-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 active:scale-[0.99] font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition">
+                <i class="ti ti-check"></i> Log outcome
+              </button>
+            </form>
+          </div>
+
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: LOG -->
+        <!-- ============================================== -->
+        <section id="tab-log" class="hidden fade-in space-y-6">
+          
+          <div class="custom-card p-5 space-y-4 bg-[#111827] border border-[#1e293b]">
+            <div class="flex items-center justify-between border-b border-[#1e293b] pb-3">
+              <div class="flex items-center gap-2">
+                <i class="ti ti-history text-slate-500 text-sm"></i>
+                <h2 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] italic underline">Audit Log</h2>
+              </div>
+              <span id="log-count" class="px-2 py-0.5 bg-slate-900 border border-[#1e293b] text-slate-400 rounded text-xs font-mono">0 records</span>
+            </div>
+
+            <!-- History List -->
+            <div id="history-list" class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+              <!-- Dynamically populated list rows -->
+            </div>
+
+            <!-- Clear button -->
+            <div class="pt-4 border-t border-[#1e293b]">
+              <button onclick="showConfirmModal()"
+                class="w-full text-[10px] text-slate-500 font-bold uppercase tracking-widest hover:text-red-400 hover:border-red-500/30 transition-colors py-2.5 border border-slate-800 rounded-lg flex items-center justify-center gap-2">
+                <i class="ti ti-trash"></i> Clear History
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+    <!-- PERSISTENT GLASS BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-[#0d1321]/90 backdrop-blur-md border-t border-[#1e293b] py-4 z-40">
+      <div class="max-w-md mx-auto px-12 flex justify-between items-center">
+        
+        <button onclick="switchTab('plan')" id="nav-btn-plan" class="flex flex-col items-center gap-1.5 group text-blue-500 transition-colors">
+          <i class="ti ti-route text-xl"></i>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Plan</span>
+        </button>
+
+        <button onclick="switchTab('habits')" id="nav-btn-habits" class="flex flex-col items-center gap-1.5 group text-slate-500 hover:text-slate-300 transition-colors">
+          <i class="ti ti-sparkles text-xl"></i>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Habits</span>
+        </button>
+
+        <button onclick="switchTab('log')" id="nav-btn-log" class="flex flex-col items-center gap-1.5 group text-slate-500 hover:text-slate-300 transition-colors">
+          <i class="ti ti-history text-xl"></i>
+          <span class="text-[9px] font-bold uppercase tracking-widest">Log</span>
+        </button>
+
+      </div>
+    </nav>
+
+    <!-- CONFIRM CLEAR MODAL -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 hidden">
+      <div class="custom-card max-w-sm w-full p-6 space-y-4 fade-in bg-[#111827] border border-[#1e293b]">
+        <div class="flex items-center gap-2 text-red-500">
+          <i class="ti ti-alert-triangle text-xl"></i>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Reset Habit History?</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed font-medium">
+          Are you sure you want to delete all historical logs? This will wipe the custom database and re-initialize the demo history dataset.
+        </p>
+        <div class="flex gap-3 justify-end pt-2">
+          <button onclick="hideConfirmModal()" 
+            class="px-4 py-2 bg-slate-900 border border-[#1e293b] hover:bg-slate-800 text-slate-400 rounded-lg text-xs font-semibold transition">
+            Cancel
+          </button>
+          <button onclick="clearHistoryData()" 
+            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition">
+            Yes, Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- JAVASCRIPT LOGIC ENGINE -->
+    <!-- ============================================== -->
+    <script>
+      // Global State
+      let activeTasks = [];
+      let habitLogs = [];
+      let currentTab = 'plan';
+      let analysisTimestamps = [];
+      let rateLimitInterval = null;
+
+      // Category styling helpers
+      const categoryStyles = {
+        assignment: { color: '#ef4444', textClass: 'text-dangerRed', bgClass: 'bg-dangerRed/10', borderClass: 'border-dangerRed/20' },
+        meeting: { color: '#3b82f6', textClass: 'text-accentBlue', bgClass: 'bg-accentBlue/10', borderClass: 'border-accentBlue/20' },
+        project: { color: '#10b981', textClass: 'text-successGreen', bgClass: 'bg-successGreen/10', borderClass: 'border-successGreen/20' },
+        payment: { color: '#f59e0b', textClass: 'text-warningAmber', bgClass: 'bg-warningAmber/10', borderClass: 'border-warningAmber/20' },
+        other: { color: '#6b7280', textClass: 'text-slate-400', bgClass: 'bg-slate-800/40', borderClass: 'border-slate-700/50' }
+      };
+
+      // Demo dataset
+      const DEMO_HABITS = [
+        {title:"Submit AI assignment", category:"assignment", outcome:"missed", date:"2026-06-10"},
+        {title:"ML lab report", category:"assignment", outcome:"late", date:"2026-06-12"},
+        {title:"Data structures quiz prep", category:"assignment", outcome:"on_time", date:"2026-06-14"},
+        {title:"Team meeting prep", category:"meeting", outcome:"on_time", date:"2026-06-15"},
+        {title:"Interview prep", category:"meeting", outcome:"on_time", date:"2026-06-16"},
+        {title:"Portfolio update", category:"project", outcome:"late", date:"2026-06-17"},
+        {title:"RISE project presentation", category:"project", outcome:"on_time", date:"2026-06-18"},
+        {title:"Hostel fee payment", category:"payment", outcome:"missed", date:"2026-06-13"},
+        {title:"DSA assignment", category:"assignment", outcome:"missed", date:"2026-06-19"},
+        {title:"Hackathon registration", category:"other", outcome:"on_time", date:"2026-06-20"}
+      ];
+
+      // Sample tasks to preload Tab 1 so judges can instantly analyze
+      const DEMO_ACTIVE_TASKS = [
+        {
+          id: "task-1",
+          title: "Complete final machine learning quiz",
+          category: "assignment",
+          deadline: "2026-06-29T23:59",
+          effort: "1 hour",
+          priority: "high",
+          notes: "Need to achieve at least 80% to maintain GPA."
+        },
+        {
+          id: "task-2",
+          title: "Prepare hostel fee payments",
+          category: "payment",
+          deadline: "2026-06-30T12:00",
+          effort: "30 min",
+          priority: "medium",
+          notes: "Late payment triggers absolute fine."
+        }
+      ];
+
+      // On window load
+      window.addEventListener('load', () => {
+        // Initialize Habits data
+        const cachedHabits = localStorage.getItem('lmls_habits_v2');
+        if (cachedHabits) {
+          habitLogs = JSON.parse(cachedHabits);
+        } else {
+          habitLogs = [...DEMO_HABITS];
+          localStorage.setItem('lmls_habits_v2', JSON.stringify(habitLogs));
+          showToast("Demo datasets preloaded successfully!", "success");
+        }
+
+        // Initialize Active Tasks data
+        const cachedTasks = localStorage.getItem('lmls_tasks_v2');
+        if (cachedTasks) {
+          activeTasks = JSON.parse(cachedTasks);
+        } else {
+          activeTasks = [...DEMO_ACTIVE_TASKS];
+          localStorage.setItem('lmls_tasks_v2', JSON.stringify(activeTasks));
+        }
+
+        // Load cached analysis if available
+        const cachedResults = localStorage.getItem('lmls_plan_results_v2');
+        if (cachedResults) {
+          renderAnalysisResults(JSON.parse(cachedResults));
+        }
+
+        // Load Situation settings
+        const cachedSituation = localStorage.getItem('lmls_situation_v2');
+        if (cachedSituation) {
+          const situation = JSON.parse(cachedSituation);
+          document.getElementById('sit-time-available').value = situation.timeAvailable || '2-3 hours';
+          document.getElementById('sit-stress-state').value = situation.stressState || 'slightly behind';
+          document.getElementById('sit-work-window').value = situation.workWindow || '6pm–10pm';
+        }
+
+        // Render everything
+        refreshAllViews();
+        
+        // Setup clock updates
+        setInterval(updateClock, 30000);
+        updateClock();
+      });
+
+      // Simple Clock update
+      function updateClock() {
+        const timeDiv = document.getElementById('system-time');
+        const now = new Date();
+        const formatted = now.toISOString().replace('T', ' ').substring(0, 16);
+        timeDiv.textContent = `Local Time: ${formatted}`;
+      }
+
+      // Switching Tabs logic
+      function switchTab(tabId) {
+        currentTab = tabId;
+        
+        // Hide all tabs
+        document.getElementById('tab-plan').classList.add('hidden');
+        document.getElementById('tab-habits').classList.add('hidden');
+        document.getElementById('tab-log').classList.add('hidden');
+
+        // Reset nav highlights
+        document.getElementById('nav-btn-plan').className = "flex flex-col items-center gap-1.5 group text-slate-500 hover:text-slate-300 transition-colors";
+        document.getElementById('nav-btn-habits').className = "flex flex-col items-center gap-1.5 group text-slate-500 hover:text-slate-300 transition-colors";
+        document.getElementById('nav-btn-log').className = "flex flex-col items-center gap-1.5 group text-slate-500 hover:text-slate-300 transition-colors";
+
+        // Show selected tab & highlight nav
+        document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+        document.getElementById(`nav-btn-${tabId}`).className = "flex flex-col items-center gap-1.5 group text-blue-500 transition-colors";
+
+        // Scroll to top of body
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Refresh views
+        refreshAllViews();
+      }
+
+      // Toast feedback system
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        
+        let colorClass = 'bg-slate-900 border-slate-700 text-slate-200';
+        let icon = 'ti-info-circle';
+        
+        if (type === 'success') {
+          colorClass = 'bg-slate-900 border-successGreen/30 text-successGreen';
+          icon = 'ti-circle-check';
+        } else if (type === 'error') {
+          colorClass = 'bg-slate-900 border-dangerRed/30 text-dangerRed';
+          icon = 'ti-circle-x';
+        } else if (type === 'warning') {
+          colorClass = 'bg-slate-900 border-warningAmber/30 text-warningAmber';
+          icon = 'ti-alert-triangle';
+        }
+
+        toast.className = `${colorClass} border p-3 rounded-xl flex items-start gap-2.5 shadow-2xl fade-in`;
+        toast.innerHTML = `
+          <i class="ti ${icon} text-lg shrink-0 mt-0.5"></i>
+          <span class="text-xs font-medium">${message}</span>
+        `;
+        
+        container.appendChild(toast);
+        
+        // Remove toast after 3.5s
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-10px)';
+          toast.style.transition = 'all 0.3s ease';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // Save Situation variables to localStorage
+      function saveSituation() {
+        const timeAvailable = document.getElementById('sit-time-available').value;
+        const stressState = document.getElementById('sit-stress-state').value;
+        const workWindow = document.getElementById('sit-work-window').value;
+        
+        localStorage.setItem('lmls_situation_v2', JSON.stringify({
+          timeAvailable,
+          stressState,
+          workWindow
+        }));
+      }
+
+      // Tab 1 Form task additions
+      function handleAddTask(e) {
+        e.preventDefault();
+        
+        const titleInput = document.getElementById('task-title');
+        const categoryInput = document.getElementById('task-category');
+        const priorityInput = document.getElementById('task-priority');
+        const deadlineInput = document.getElementById('task-deadline');
+        const effortInput = document.getElementById('task-effort');
+        const notesInput = document.getElementById('task-notes');
+
+        const newTask = {
+          id: 'task-' + Date.now(),
+          title: titleInput.value.trim(),
+          category: categoryInput.value,
+          priority: priorityInput.value,
+          deadline: deadlineInput.value,
+          effort: effortInput.value,
+          notes: notesInput.value.trim()
+        };
+
+        activeTasks.push(newTask);
+        localStorage.setItem('lmls_tasks_v2', JSON.stringify(activeTasks));
+        
+        // Clean fields
+        titleInput.value = '';
+        notesInput.value = '';
+        
+        showToast("Task appended successfully!", "success");
+        refreshAllViews();
+      }
+
+      // Delete active task chip
+      function removeTask(taskId) {
+        activeTasks = activeTasks.filter(t => t.id !== taskId);
+        localStorage.setItem('lmls_tasks_v2', JSON.stringify(activeTasks));
+        showToast("Task removed from plan queue", "info");
+        refreshAllViews();
+      }
+
+      // Calculations for habit statistics and completion indicators
+      function calculateCategoryMetrics() {
+        const metrics = {};
+        const categories = ['assignment', 'meeting', 'project', 'payment', 'other'];
+        
+        categories.forEach(cat => {
+          metrics[cat] = { onTime: 0, late: 0, missed: 0, total: 0 };
+        });
+
+        habitLogs.forEach(log => {
+          if (metrics[log.category]) {
+            metrics[log.category].total++;
+            if (log.outcome === 'on_time') metrics[log.category].onTime++;
+            else if (log.outcome === 'late') metrics[log.category].late++;
+            else if (log.outcome === 'missed') metrics[log.category].missed++;
+          }
+        });
+
+        return metrics;
+      }
+
+      // Re-renders the dynamic visual contents of active tab
+      function refreshAllViews() {
+        // --- Render Tab 1: Chips ---
+        const container = document.getElementById('active-tasks-container');
+        const hint = document.getElementById('no-tasks-hint');
+        
+        // Remove existing chips
+        container.querySelectorAll('.task-chip').forEach(el => el.remove());
+        
+        if (activeTasks.length === 0) {
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+          activeTasks.forEach(task => {
+            const style = categoryStyles[task.category] || categoryStyles.other;
+            const chip = document.createElement('div');
+            chip.className = `task-chip flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${style.bgClass} ${style.borderClass} text-white fade-in`;
+            chip.innerHTML = `
+              <div class="flex flex-col">
+                <span class="text-xs font-semibold leading-tight">${task.title}</span>
+                <div class="flex items-center gap-1 text-[9px] text-slate-400">
+                  <span class="capitalize text-slate-300 font-medium">${task.category}</span>
+                  <span>•</span>
+                  <span>Due: ${task.deadline ? task.deadline.replace('T', ' ') : 'No deadline'}</span>
+                  <span>•</span>
+                  <span class="uppercase font-bold text-slate-200">${task.priority}</span>
+                </div>
+              </div>
+              <button onclick="removeTask('${task.id}')" class="w-5 h-5 rounded-full hover:bg-slate-850/60 flex items-center justify-center text-slate-400 hover:text-white transition shrink-0">
+                <i class="ti ti-x text-xs"></i>
+              </button>
+            `;
+            container.appendChild(chip);
+          });
+        }
+
+        // Calculate metrics
+        const metrics = calculateCategoryMetrics();
+
+        // --- Render Section C Profile Warnings (Tab 1) ---
+        const warningsContainer = document.getElementById('category-warnings');
+        warningsContainer.innerHTML = '';
+        
+        let hasWarnings = false;
+        
+        // Iterate through all categories
+        Object.keys(metrics).forEach(cat => {
+          const stats = metrics[cat];
+          const failCount = stats.late + stats.missed;
+          const missRate = stats.total > 0 ? (failCount / stats.total) * 100 : 0;
+          
+          // Check if user has active tasks in this high-risk category
+          const hasActiveTaskInCat = activeTasks.some(t => t.category === cat);
+
+          if (missRate >= 50 && hasActiveTaskInCat) {
+            hasWarnings = true;
+            const style = categoryStyles[cat];
+            const warningBanner = document.createElement('div');
+            warningBanner.className = `p-3.5 border border-warningAmber/30 rounded-xl bg-warningAmber/10 flex gap-2.5 items-start fade-in`;
+            warningBanner.innerHTML = `
+              <i class="ti ti-alert-triangle text-warningAmber text-lg shrink-0 mt-0.5"></i>
+              <div class="space-y-0.5">
+                <span class="text-[10px] font-bold text-warningAmber uppercase tracking-wider block">Behavior Penalty Active</span>
+                <p class="text-xs text-slate-300">
+                  You've missed or been late on <span class="font-bold text-warningAmber">${Math.round(missRate)}%</span> of your <span class="font-bold capitalize text-slate-200">${cat}</span> tasks recently — Rescue Mode will auto-activate to secure this category.
+                </p>
+              </div>
+            `;
+            warningsContainer.appendChild(warningBanner);
+          }
+        });
+
+        // --- Render Tab 2: Stats Grid ---
+        const totalCount = habitLogs.length;
+        const onTimeCount = habitLogs.filter(h => h.outcome === 'on_time').length;
+        const lateCount = habitLogs.filter(h => h.outcome === 'late').length;
+        const missedCount = habitLogs.filter(h => h.outcome === 'missed').length;
+
+        document.getElementById('stats-total').textContent = totalCount;
+        document.getElementById('stats-on-time').textContent = onTimeCount;
+        document.getElementById('stats-late').textContent = lateCount;
+        document.getElementById('stats-missed').textContent = missedCount;
+
+        // --- Render Tab 2: Category Completion Bars ---
+        const barsContainer = document.getElementById('category-bars-container');
+        barsContainer.innerHTML = '';
+        
+        Object.keys(metrics).forEach(cat => {
+          const stats = metrics[cat];
+          const rate = stats.total > 0 ? (stats.onTime / stats.total) * 100 : 0;
+          const style = categoryStyles[cat];
+          
+          const barWrapper = document.createElement('div');
+          barWrapper.className = "space-y-1.5";
+          barWrapper.innerHTML = `
+            <div class="flex justify-between text-xs">
+              <span class="capitalize font-semibold text-slate-300 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${style.color}"></span>
+                ${cat}
+              </span>
+              <span class="text-slate-400 font-mono">${Math.round(rate)}% <span class="text-[10px] text-slate-500">(${stats.onTime}/${stats.total} on time)</span></span>
+            </div>
+            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-borderColor/40">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${rate}%; background-color: ${style.color}"></div>
+            </div>
+          `;
+          barsContainer.appendChild(barWrapper);
+        });
+
+        // --- Render Tab 2: Procrastination Profile ---
+        const profileContainer = document.getElementById('procrastination-profile-container');
+        profileContainer.innerHTML = '';
+        
+        let highRiskCategories = [];
+        
+        Object.keys(metrics).forEach(cat => {
+          const stats = metrics[cat];
+          const failCount = stats.late + stats.missed;
+          const rate = stats.total > 0 ? (failCount / stats.total) * 100 : 0;
+          if (rate >= 50 && stats.total > 0) {
+            highRiskCategories.push({ category: cat, rate: Math.round(rate) });
+          }
+        });
+
+        if (highRiskCategories.length > 0) {
+          highRiskCategories.forEach(item => {
+            const card = document.createElement('div');
+            card.className = "p-3.5 border border-warningAmber/20 bg-warningAmber/10 rounded-xl flex items-start gap-2.5 mb-2.5 fade-in";
+            card.innerHTML = `
+              <i class="ti ti-shield-alert text-warningAmber text-lg shrink-0 mt-0.5"></i>
+              <div class="space-y-0.5">
+                <span class="text-xs font-bold text-white capitalize">${item.category} Category Deficit</span>
+                <p class="text-xs text-slate-300">
+                  <span class="font-bold text-warningAmber">${item.rate}%</span> missed/late. AI will auto-elevate risk and isolate tasks belonging to this category.
+                </p>
+              </div>
+            `;
+            profileContainer.appendChild(card);
+          });
+        } else {
+          profileContainer.innerHTML = `
+            <div class="p-4 border border-successGreen/20 bg-successGreen/10 rounded-xl flex items-start gap-2.5 fade-in">
+              <i class="ti ti-checkbox text-successGreen text-lg shrink-0"></i>
+              <div class="space-y-0.5">
+                <span class="text-xs font-bold text-white">Prudent Behavior Detected</span>
+                <p class="text-xs text-slate-300">No high-risk completion patterns detected! Keep maintaining schedules.</p>
+              </div>
+            </div>
+          `;
+        }
+
+        // --- Render Tab 3: History List & Records Count ---
+        document.getElementById('log-count').textContent = `${totalCount} records`;
+        const historyContainer = document.getElementById('history-list');
+        historyContainer.innerHTML = '';
+
+        if (habitLogs.length === 0) {
+          historyContainer.innerHTML = `
+            <p class="text-center text-xs text-slate-500 py-8">No completion history. Log outcomes in Habits tab!</p>
+          `;
+        } else {
+          // Newest first
+          const sortedLogs = [...habitLogs].reverse();
+          sortedLogs.forEach((log, index) => {
+            const style = categoryStyles[log.category] || categoryStyles.other;
+            
+            let badgeColor = 'bg-slate-850 text-slate-300 border-slate-700/60';
+            let badgeText = 'Logged';
+            if (log.outcome === 'on_time') {
+              badgeColor = 'bg-successGreen/10 text-successGreen border-successGreen/20';
+              badgeText = 'On Time';
+            } else if (log.outcome === 'late') {
+              badgeColor = 'bg-warningAmber/10 text-warningAmber border-warningAmber/20';
+              badgeText = 'Late';
+            } else if (log.outcome === 'missed') {
+              badgeColor = 'bg-dangerRed/10 text-dangerRed border-dangerRed/20';
+              badgeText = 'Missed';
+            }
+
+            const row = document.createElement('div');
+            row.className = "flex items-center justify-between p-3 bg-slate-900/40 border border-borderColor/60 rounded-xl hover:border-borderColor transition duration-100 fade-in";
+            row.innerHTML = `
+              <div class="space-y-1">
+                <h4 class="text-xs font-semibold text-white leading-tight">${log.title}</h4>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                  <span class="capitalize px-1.5 py-0.5 rounded ${style.bgClass} ${style.textClass} text-[9px] font-bold border ${style.borderClass}">${log.category}</span>
+                  <span>•</span>
+                  <span>${log.date}</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-bold border ${badgeColor} rounded uppercase tracking-wide">
+                ${badgeText}
+              </span>
+            `;
+            historyContainer.appendChild(row);
+          });
+        }
+      }
+
+      // Tab 2: Submit Habit outcome
+      function handleLogOutcome(e) {
+        e.preventDefault();
+        const titleInput = document.getElementById('log-title');
+        const categoryInput = document.getElementById('log-category');
+        const outcomeInput = document.getElementById('log-outcome');
+
+        const newLog = {
+          title: titleInput.value.trim(),
+          category: categoryInput.value,
+          outcome: outcomeInput.value,
+          date: new Date().toISOString().substring(0, 10)
+        };
+
+        habitLogs.push(newLog);
+        localStorage.setItem('lmls_habits_v2', JSON.stringify(habitLogs));
+        
+        // Clean fields
+        titleInput.value = '';
+        
+        showToast("Habit logged successfully!", "success");
+        refreshAllViews();
+      }
+
+      // Trigger confirm clear modal
+      function showConfirmModal() {
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function hideConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+      }
+
+      // Erase Database and restore demo
+      function clearHistoryData() {
+        localStorage.removeItem('lmls_habits_v2');
+        habitLogs = [...DEMO_HABITS];
+        localStorage.setItem('lmls_habits_v2', JSON.stringify(habitLogs));
+        
+        hideConfirmModal();
+        showToast("Logs reset to baseline demo data", "warning");
+        refreshAllViews();
+      }
+
+      // CLIENT-SIDE RATE LIMITING & COUNTDOWNS
+      function checkRateLimits() {
+        const now = Date.now();
+        // Keep clicks only inside last 60 seconds
+        analysisTimestamps = analysisTimestamps.filter(t => now - t < 60000);
+
+        if (analysisTimestamps.length >= 5) {
+          const oldest = analysisTimestamps[0];
+          const waitSecs = Math.ceil((60000 - (now - oldest)) / 1000);
+          
+          triggerRateLimitLockdown(waitSecs);
+          return false;
+        }
+        return true;
+      }
+
+      function triggerRateLimitLockdown(waitSecs) {
+        const btn = document.getElementById('analyze-button');
+        const errBox = document.getElementById('analysis-error-box');
+        const errText = document.getElementById('analysis-error-text');
+
+        btn.disabled = true;
+        errBox.classList.remove('hidden');
+        errText.textContent = `Rate limit reached (5 analyses per min). Please cooldown.`;
+
+        let counter = waitSecs;
+        btn.innerHTML = `<i class="ti ti-hourglass text-lg"></i><span>Wait ${counter}s...</span>`;
+
+        if (rateLimitInterval) clearInterval(rateLimitInterval);
+        rateLimitInterval = setInterval(() => {
+          counter--;
+          if (counter <= 0) {
+            clearInterval(rateLimitInterval);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="ti ti-brain text-lg"></i><span>Analyze & build my plan</span>`;
+            errBox.classList.add('hidden');
+          } else {
+            btn.innerHTML = `<i class="ti ti-hourglass text-lg"></i><span>Wait ${counter}s...</span>`;
+          }
+        }, 1000);
+      }
+
+      // GEMINI ANALYSIS INITIATION
+      async function triggerGeminiAnalysis() {
+        // Validation check
+        if (activeTasks.length === 0) {
+          showToast("Please add at least one active task to plan!", "warning");
+          return;
+        }
+
+        // Check rate-limits first
+        if (!checkRateLimits()) return;
+
+        // Clear error box
+        document.getElementById('analysis-error-box').classList.add('hidden');
+
+        // Toggle UI
+        const btn = document.getElementById('analyze-button');
+        const loader = document.getElementById('analysis-loading');
+        const resultsDiv = document.getElementById('analysis-results');
+
+        btn.classList.add('hidden');
+        resultsDiv.classList.add('hidden');
+        loader.classList.remove('hidden');
+
+        // Scroll loader into view smoothly
+        loader.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Retrieve situation inputs
+        const timeAvailable = document.getElementById('sit-time-available').value;
+        const stressState = document.getElementById('sit-stress-state').value;
+        const workWindow = document.getElementById('sit-work-window').value;
+
+        const situation = { timeAvailable, stressState, workWindow };
+
+        // Calculate habits behavior profile for payload
+        const metrics = calculateCategoryMetrics();
+        const profile = {};
+        Object.keys(metrics).forEach(cat => {
+          const stats = metrics[cat];
+          const failures = stats.late + stats.missed;
+          profile[cat] = {
+            totalLogged: stats.total,
+            onTimeRate: stats.total > 0 ? Math.round((stats.onTime / stats.total) * 100) : 0,
+            missLateRate: stats.total > 0 ? Math.round((failures / stats.total) * 100) : 0
+          };
+        });
+
+        // Add current timestamp to rate limiter
+        analysisTimestamps.push(Date.now());
+
+        try {
+          // Query Express server which forwards to Google GenAI
+          const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              behaviorProfile: profile,
+              tasks: activeTasks,
+              situation: situation
+            })
+          });
+
+          if (!response.ok) {
+            const errData = await response.json();
+            throw new Error(errData.error || `HTTP ${response.status} Server Error`);
+          }
+
+          const responseData = await response.json();
+          
+          // Cache results
+          localStorage.setItem('lmls_plan_results_v2', JSON.stringify(responseData));
+
+          console.log("API RESPONSE:", JSON.stringify(responseData));
+
+          // Render Results
+          renderAnalysisResults(responseData);
+          
+          showToast("AI salvation plan assembled!", "success");
+        } catch (error) {
+          console.error(error);
+          const errBox = document.getElementById('analysis-error-box');
+          const errText = document.getElementById('analysis-error-text');
+          
+          errBox.classList.remove('hidden');
+          errText.textContent = error.message || "Could not retrieve salvation schedule. Please retry.";
+          showToast("AI synthesis failed", "error");
+        } finally {
+          loader.classList.add('hidden');
+          btn.classList.remove('hidden');
+        }
+      }
+
+      // Renders returned JSON results onto HTML cards
+      function renderAnalysisResults(data) {
+        const resultsDiv = document.getElementById('analysis-results');
+        const headerRescueBadge = document.getElementById('header-rescue-badge');
+        
+        // Tab 1 Status badge styling
+        const statusBadge = document.getElementById('res-status-badge');
+        statusBadge.textContent = data.status || 'Plan ready';
+        statusBadge.className = 'px-3 py-1 text-xs font-semibold rounded-full uppercase tracking-wider ';
+        
+        if (data.status === 'Plan ready') {
+          statusBadge.className += 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        } else if (data.status === 'Needs input') {
+          statusBadge.className += 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
+        } else {
+          statusBadge.className += 'bg-red-500/10 text-red-400 border border-red-500/20';
+        }
+
+        // Summary Text
+        document.getElementById('res-summary').textContent = data.summary || '';
+
+        // Top Priority Task Card
+        const topTask = data.topPriority || {};
+        document.getElementById('res-top-task-name').textContent = topTask.taskName || 'None';
+        document.getElementById('res-top-reason').textContent = topTask.reason || '';
+        
+        const riskBadge = document.getElementById('res-risk-badge');
+        riskBadge.textContent = `${topTask.risk || 'low'} Failure Risk`;
+        riskBadge.className = 'px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded ';
+        if (topTask.risk === 'high') {
+          riskBadge.className += 'bg-red-500/10 text-red-400 border border-red-500/20';
+        } else if (topTask.risk === 'medium') {
+          riskBadge.className += 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
+        } else {
+          riskBadge.className += 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        }
+
+        // Ranked Priorities List
+        const priorityContainer = document.getElementById('res-priority-list');
+        priorityContainer.innerHTML = '';
+        if (data.priorityList && data.priorityList.length > 0) {
+          data.priorityList.forEach(item => {
+            const card = document.createElement('div');
+            card.className = "flex gap-3 items-start p-3 bg-slate-900/30 rounded-xl border border-[#1e293b] hover:border-slate-700 transition duration-150";
+            card.innerHTML = `
+              <div class="w-6 h-6 rounded-full bg-slate-850 text-slate-300 border border-[#1e293b] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                ${item.rank}
+              </div>
+              <div class="space-y-1">
+                <h5 class="text-xs font-bold text-white leading-snug">${item.title}</h5>
+                <p class="text-[11px] text-slate-400 leading-normal">${item.reason}</p>
+              </div>
+            `;
+            priorityContainer.appendChild(card);
+          });
+        } else {
+          priorityContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No ranked priorities generated.</p>`;
+        }
+
+        // Next Actions List
+        const nextContainer = document.getElementById('res-next-actions');
+        nextContainer.innerHTML = '';
+        if (data.nextActions && data.nextActions.length > 0) {
+          data.nextActions.forEach(action => {
+            const card = document.createElement('div');
+            card.className = "flex items-start gap-3 p-3.5 bg-slate-900/30 rounded-xl border border-[#1e293b]";
+            card.innerHTML = `
+              <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 mt-0.5 border border-blue-500/20">
+                <i class="ti ti-player-play-filled text-xs"></i>
+              </div>
+              <div class="flex-1 space-y-1">
+                <p class="text-xs font-semibold text-slate-200 leading-snug">${action.actionText}</p>
+                <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-500">
+                  <span class="text-blue-400 font-medium">${action.estimatedMinutes} min</span>
+                  <span>•</span>
+                  <span>Optimal: ${action.bestTime}</span>
+                </div>
+              </div>
+            `;
+            nextContainer.appendChild(card);
+          });
+        } else {
+          nextContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No recommended immediate steps.</p>`;
+        }
+
+        // Schedule Suggestions
+        const schedContainer = document.getElementById('res-schedule-list');
+        schedContainer.innerHTML = '';
+        if (data.scheduleSuggestions && data.scheduleSuggestions.length > 0) {
+          data.scheduleSuggestions.forEach(slot => {
+            const row = document.createElement('div');
+            row.className = "flex items-start gap-3 p-3 bg-slate-900/30 border border-[#1e293b] rounded-xl";
+            row.innerHTML = `
+              <span class="px-2 py-1 bg-slate-950 border border-[#1e293b] text-[10px] font-mono font-bold text-blue-400 rounded shrink-0">
+                ${slot.timePill}
+              </span>
+              <div class="space-y-0.5">
+                <p class="text-xs font-bold text-slate-200">${slot.taskName}</p>
+                <p class="text-[11px] text-slate-400">${slot.reason}</p>
+              </div>
+            `;
+            schedContainer.appendChild(row);
+          });
+        } else {
+          schedContainer.innerHTML = `<p class="text-xs text-slate-500 py-2">No recommended timetable blocks.</p>`;
+        }
+
+        // Rescue Plan container logic
+        const rescueCard = document.getElementById('res-rescue-card');
+        if (data.rescuePlan && data.rescuePlan.enabled === true) {
+          rescueCard.classList.remove('hidden');
+          document.getElementById('res-rescue-goal').textContent = data.rescuePlan.goal || '';
+          document.getElementById('res-rescue-first').textContent = data.rescuePlan.firstStep || '';
+
+          if (headerRescueBadge) {
+            headerRescueBadge.classList.remove('hidden');
+            headerRescueBadge.classList.add('flex');
+          }
+
+          // Populate list lists
+          const mustList = document.getElementById('res-rescue-must');
+          mustList.innerHTML = '';
+          (data.rescuePlan.mustDoList || []).forEach(m => {
+            const li = document.createElement('li');
+            li.className = "flex items-center gap-2 py-1 border-b border-white/5 last:border-0";
+            li.innerHTML = `<i class="ti ti-circle-check text-emerald-400 text-xs shrink-0"></i> <span>${m}</span>`;
+            mustList.appendChild(li);
+          });
+
+          const cutList = document.getElementById('res-rescue-cut');
+          cutList.innerHTML = '';
+          (data.rescuePlan.cutList || []).forEach(c => {
+            const li = document.createElement('li');
+            li.className = "flex items-center gap-2 py-1 border-b border-white/5 last:border-0 text-slate-500";
+            li.innerHTML = `<i class="ti ti-circle-x text-slate-600 text-xs shrink-0"></i> <span>${c}</span>`;
+            cutList.appendChild(li);
+          });
+        } else {
+          rescueCard.classList.add('hidden');
+          if (headerRescueBadge) {
+            headerRescueBadge.classList.remove('flex');
+            headerRescueBadge.classList.add('hidden');
+          }
+        }
+
+        // Tip text
+        document.getElementById('res-tip-text').textContent = data.productivityTip || 'Isolate tasks and execute Pomodoros.';
+
+        // Unhide results
+        resultsDiv.classList.remove('hidden');
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      // Reset / Clear cached Results
+      function resetPlanResults() {
+        localStorage.removeItem('lmls_plan_results_v2');
+        document.getElementById('analysis-results').classList.add('hidden');
+        const headerRescueBadge = document.getElementById('header-rescue-badge');
+        if (headerRescueBadge) {
+          headerRescueBadge.classList.remove('flex');
+          headerRescueBadge.classList.add('hidden');
+        }
+        showToast("Analysis workspace cleared.", "info");
+      }
+    </script>
+  </body>
+</html>

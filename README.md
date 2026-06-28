@@ -5,7 +5,7 @@
 ![Banner](https://ai.google.dev/static/site-assets/images/share-ais-513315318.png)
 
 ## 🔗 Live App
-**[https://last-minute-life-saver-496601539150.asia-southeast1.run.app](https://last-minute-life-saver-496601539150.asia-southeast1.run.app/)**
+**[https://last-minute-life-saver-496601539150.asia-southeast1.run.app](https://last-minute-life-saver-496601539150.asia-southeast1.run.app)**
 
 ## 🧠 What it does
 AI productivity companion that proactively rescues users from missed deadlines using Google Gemini 2.0 Flash. Features a Behavior Pattern Engine that tracks historical completion rates by category and feeds them into AI analysis — personalizing risk scores based on YOUR procrastination patterns, not just deadline proximity.

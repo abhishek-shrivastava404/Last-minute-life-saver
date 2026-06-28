@@ -1,20 +1,36 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Last-Minute Life Saver 🚨
 
-# Run and deploy your AI Studio app
+> AI-powered deadline rescue & behavior pattern engine — Vibe2Ship Hackathon 2026
 
-This contains everything you need to run your app locally.
+![Banner](https://ai.google.dev/static/site-assets/images/share-ais-513315318.png)
 
-View your app in AI Studio: https://ai.studio/apps/601cdff2-3f1e-4967-a554-251aa4a1e406
+## 🔗 Live App
+**[https://last-minute-life-saver-496601539150.asia-southeast1.run.app](https://last-minute-life-saver-496601539150.asia-southeast1.run.app)**
 
-## Run Locally
+## 🧠 What it does
+AI productivity companion that proactively rescues users from missed deadlines using Google Gemini 2.0 Flash. Features a Behavior Pattern Engine that tracks historical completion rates by category and feeds them into AI analysis — personalizing risk scores based on YOUR procrastination patterns, not just deadline proximity.
 
-**Prerequisites:**  Node.js
+## ⚡ Key Features
+- Intelligent task prioritization powered by Gemini
+- Behavior Pattern Engine (tracks miss rates by category)
+- Auto-activates Rescue Mode for high-risk categories
+- Personalized schedule blocks & smart reminders
+- Habit tracking dashboard with completion rate bars
+- Client-side rate limiting (5 analyses/min)
+- Demo data preloaded for instant judges demo
 
+## 🛠 Tech Stack
+- Google Gemini 2.0 Flash (AI engine)
+- Google AI Studio (prototyping & deployment)
+- Google Cloud Run (hosting)
+- HTML5, Tailwind CSS, Vanilla JS
+- Tabler Icons, Inter + JetBrains Mono fonts
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 🚀 Run Locally
+**Prerequisites:** Node.js
+
+1. Clone repo
+2. `npm install`
+3. Copy `.env.example` → `.env.local`
+4. Add your Gemini API key to `.env.local`
+5. `npm run dev`

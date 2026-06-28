@@ -66,7 +66,7 @@ You MUST respond with a JSON object that strictly conforms to the following sche
 - productivityTip: string (a micro productivity tip specifically tailored for this user's current situation)`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.0-flash",
         contents: prompt,
         config: {
           responseMimeType: "application/json",
